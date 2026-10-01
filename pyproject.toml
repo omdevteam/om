@@ -96,6 +96,7 @@ psana1 = ["psana1"]
 psana2 = ["psana2"]
 psana1cds = ["psana1cds"]
 psana2cds = ["psana2cds"]
+desy = ["desy"]
 
 [tool.pixi.feature.psana2.activation]
 scripts = ["activation-psana2.sh"]
@@ -158,6 +159,17 @@ fabio = { version = "*", channel = "conda-forge" }
 hdf5plugin = { version = "*", channel = "conda-forge" }
 msgpack-python = { version = "*", channel = "conda-forge" }
 msgpack-numpy = { version = "*", channel = "conda-forge" }
+
+[tool.pixi.feature.desy.dependencies]
+python = "3.11*"
+openmpi = "*"
+mpi4py = "*"
+
+[tool.pixi.feature.desy.pypi-dependencies]
+asapo-producer = ">=24.11.1"
+asapo-consumer = ">=24.11.1"
+seedee = ">=0.3.1"
+desy-mento = ">=0.2.2"
 
 [tool.ruff]
 exclude = [
