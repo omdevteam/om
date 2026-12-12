@@ -257,7 +257,7 @@ class TimestampAsapo(OmBaseAsapoDataSourceMixin, OmDataSourceProtocol):
         extra_parameters: dict[str, Any] | None = self._parameters.__pydantic_extra__
         if extra_parameters is not None:
             if "asapo_timestamp_metadata_key" in extra_parameters:
-                self._asapo_timstamp_metadata_key = extra_parameters[
+                self._asapo_timestamp_metadata_key = extra_parameters[
                     "asapo_timestamp_metadata_key"
                 ]
 
