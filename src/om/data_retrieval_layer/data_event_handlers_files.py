@@ -1439,6 +1439,13 @@ class Lambda1M5FilesDataEventHandler(OmDataEventHandlerProtocol):
         self._monitor_params: MonitorParameters = monitor_parameters
         self._data_sources: Dict[str, OmDataSourceProtocol] = data_sources
 
+    @staticmethod
+    def _second_module_filename(filename: str) -> str:
+        """Keep the first module's directory and optional suffix for module two."""
+        path: pathlib.Path = pathlib.Path(filename)
+        name: str = re.sub(r"_m01(_.+)?\.nxs", r"_m02\1.nxs", path.name)
+        return str(path.with_name(name))
+
     def initialize_event_handling_on_collecting_node(
         self, *, node_rank: int, node_pool_size: int
     ) -> None:
@@ -1552,7 +1559,7 @@ class Lambda1M5FilesDataEventHandler(OmDataEventHandlerProtocol):
         for filename in files_curr_node:
             h5files: Tuple[Any, Any] = (
                 h5py.File(filename, "r"),
-                h5py.File(re.sub(r"_m01(_.+)?\.nxs", r"_m02\1.nxs", filename), "r"),
+                h5py.File(self._second_module_filename(filename), "r"),
             )
             frame_numbers: List[NDArray[numpy.int_]] = [
                 h5file["/entry/instrument/detector/sequence_number"][:]
@@ -1700,7 +1707,7 @@ class Lambda1M5FilesDataEventHandler(OmDataEventHandlerProtocol):
         This function retrieves all data related to the event specified by the provided
         identifier. A Lambda 1.5M unique event identifier is a string consisting of two
         parts. The first part is the absolute or relative path to the HDF5 file storing
-        the first panel of the detector data frame attached to the event ("*_m01.nxs"),
+        the first panel of the detector data frame attached to the event ("*_m01*.nxs"),
         while the second part is the index of the event within the file. The two parts
         are separated by the '//' symbol.
 
@@ -1717,7 +1724,7 @@ class Lambda1M5FilesDataEventHandler(OmDataEventHandlerProtocol):
         index_m1: int = int(event_id_parts[1].strip())
         h5files: Tuple[Any, Any] = (
             h5py.File(filename, "r"),
-            h5py.File(re.sub(r"(_m01.nxs)", r"_m02.nxs", filename), "r"),
+            h5py.File(self._second_module_filename(filename), "r"),
         )
         frame_number: int = h5files[0]["/entry/instrument/detector/sequence_number"][
             index_m1
